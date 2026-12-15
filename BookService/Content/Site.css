@@ -1,17 +1,46 @@
-﻿body {
-    padding-top: 50px;
-    padding-bottom: 20px;
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    color: #222;
 }
 
-/* Set padding to keep content from hitting the edges */
-.body-content {
-    padding-left: 15px;
-    padding-right: 15px;
+nav {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0.75rem 1.5rem;
+    background: #222;
 }
 
-/* Set width on the form input elements since they're 100% wide by default */
-input,
-select,
-textarea {
-    max-width: 280px;
+nav a {
+    color: #fff;
+}
+
+main, footer {
+    padding: 0 1.5rem;
+}
+
+footer {
+    margin-top: 2rem;
+    color: #666;
+}
+
+.columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: flex-start;
+}
+
+table th {
+    text-align: left;
+    padding-right: 1rem;
+}
+
+form label {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.error {
+    color: #a00;
 }
