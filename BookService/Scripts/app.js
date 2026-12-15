@@ -1,66 +1,59 @@
-﻿var ViewModel = function () {
-    var self = this;
-    self.books = ko.observableArray();
-    self.error = ko.observable();
-    self.detail = ko.observable();
-    self.getBookDetail = function (item) {
-        ajaxHelper(booksUri + item.Id, 'GET').done(function (data) {
-            self.detail(data);
-        });
+const booksUri = '/api/books/';
+const authorsUri = '/api/authors/';
+
+const byId = id => document.getElementById(id);
+
+async function request(uri, options) {
+    const error = byId('error');
+    error.hidden = true;
+    const response = await fetch(uri, options);
+    if (!response.ok) {
+        error.textContent = response.statusText;
+        error.hidden = false;
+        return null;
     }
-    self.authors = ko.observableArray();
-    self.newBook = {
-        Author: ko.observable(),
-        Genre: ko.observable(),
-        Price: ko.observable(),
-        Title: ko.observable(),
-        Year: ko.observable()
+    return response.json();
+}
+
+// Text is always set as text, never as HTML.
+function addBookToList(book) {
+    const link = document.createElement('a');
+    link.href = '#';
+    link.textContent = 'Details';
+    link.addEventListener('click', event => {
+        event.preventDefault();
+        showDetail(book.Id);
+    });
+
+    const item = document.createElement('li');
+    item.append(`${book.AuthorName}: ${book.Title} `, link);
+    byId('books').append(item);
+}
+
+async function showDetail(id) {
+    const book = await request(booksUri + id);
+    if (!book) return;
+    for (const cell of byId('detail').querySelectorAll('[data-field]')) {
+        cell.textContent = book[cell.dataset.field];
     }
-    self.addBook = function (formElement) {
-        var book = {
-            AuthorId: self.newBook.Author().Id,
-            Genre: self.newBook.Genre(),
-            Price: self.newBook.Price(),
-            Title: self.newBook.Title(),
-            Year: self.newBook.Year()
-        };
+    byId('detail').hidden = false;
+}
 
-        ajaxHelper(booksUri, 'POST', book).done(function (item) {
-            self.books.push(item);
-        });
-    }
+byId('add-book').addEventListener('submit', async event => {
+    event.preventDefault();
+    const book = Object.fromEntries(new FormData(event.target));
+    const added = await request(booksUri, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(book)
+    });
+    if (added) addBookToList(added);
+});
 
-    var booksUri = '/api/books/';
-    var authorsUri = '/api/authors/';
+async function load() {
+    (await request(booksUri) || []).forEach(addBookToList);
+    const authors = await request(authorsUri) || [];
+    byId('add-book').elements.AuthorId.append(...authors.map(author => new Option(author.Name, author.Id)));
+}
 
-    function ajaxHelper(uri, method, data) {
-        self.error(''); // Clear error message
-        return $.ajax({
-            type: method,
-            url: uri,
-            dataType: 'json',
-            contentType: 'application/json',
-            data: data ? JSON.stringify(data) : null
-        }).fail(function (jqXHR, textStatus, errorThrown) {
-            self.error(errorThrown);
-        });
-    }
-
-    function getAllBooks() {
-        ajaxHelper(booksUri, 'GET').done(function (data) {
-            self.books(data);
-        });
-    }
-
-    function getAuthors() {
-        ajaxHelper(authorsUri, 'GET').done(function (data) {
-            self.authors(data);
-        });
-    }
-
-    // Fetch the initial data.
-    getAllBooks();
-    getAuthors();
-};
-
-ko.applyBindings(new ViewModel());
+load();

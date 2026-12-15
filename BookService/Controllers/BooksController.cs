@@ -1,4 +1,4 @@
-﻿using BookService.Models;
+using BookService.Models;
 using System.Data;
 using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
@@ -14,13 +14,6 @@ namespace BookService.Controllers
     {
         private BookServiceContext db = new BookServiceContext();
 
-        //// GET: api/Books
-        //public IQueryable<Book> GetBooks()
-        //{
-        //    return db.Books;
-        //}
-
-        // GET api/Books
         public IQueryable<BookDTO> GetBooks()
         {
             var books = from b in db.Books
@@ -34,20 +27,6 @@ namespace BookService.Controllers
             return books;
         }
 
-        //// GET: api/Books/5
-        //[ResponseType(typeof(Book))]
-        //public async Task<IHttpActionResult> GetBook(int id)
-        //{
-        //    Book book = await db.Books.FindAsync(id);
-        //    if (book == null)
-        //    {
-        //        return NotFound();
-        //    }
-
-        //    return Ok(book);
-        //}
-
-        // GET api/Books/5
         [ResponseType(typeof(BookDetailDTO))]
         public async Task<IHttpActionResult> GetBook(int id)
         {
@@ -69,56 +48,6 @@ namespace BookService.Controllers
             return Ok(book);
         }
 
-        //// PUT: api/Books/5
-        //[ResponseType(typeof(void))]
-        //public async Task<IHttpActionResult> PutBook(int id, Book book)
-        //{
-        //    if (!ModelState.IsValid)
-        //    {
-        //        return BadRequest(ModelState);
-        //    }
-
-        //    if (id != book.Id)
-        //    {
-        //        return BadRequest();
-        //    }
-
-        //    db.Entry(book).State = EntityState.Modified;
-
-        //    try
-        //    {
-        //        await db.SaveChangesAsync();
-        //    }
-        //    catch (DbUpdateConcurrencyException)
-        //    {
-        //        if (!BookExists(id))
-        //        {
-        //            return NotFound();
-        //        }
-        //        else
-        //        {
-        //            throw;
-        //        }
-        //    }
-
-        //    return StatusCode(HttpStatusCode.NoContent);
-        //}
-
-        //// POST: api/Books
-        //[ResponseType(typeof(Book))]
-        //public async Task<IHttpActionResult> PostBook(Book book)
-        //{
-        //    if (!ModelState.IsValid)
-        //    {
-        //        return BadRequest(ModelState);
-        //    }
-
-        //    db.Books.Add(book);
-        //    await db.SaveChangesAsync();
-
-        //    return CreatedAtRoute("DefaultApi", new { id = book.Id }, book);
-        //}
-
         [ResponseType(typeof(BookDTO))]
         public async Task<IHttpActionResult> PostBook(Book book)
         {
@@ -127,11 +56,16 @@ namespace BookService.Controllers
                 return BadRequest(ModelState);
             }
 
+            // A caller names an existing author by id; a nested author object is ignored.
+            book.Author = null;
+            if (!await db.Authors.AnyAsync(a => a.Id == book.AuthorId))
+            {
+                return BadRequest("Unknown author.");
+            }
+
             db.Books.Add(book);
             await db.SaveChangesAsync();
 
-            // New code:
-            // Load author name
             db.Entry(book).Reference(x => x.Author).Load();
 
             var dto = new BookDTO()
@@ -144,22 +78,6 @@ namespace BookService.Controllers
             return CreatedAtRoute("DefaultApi", new { id = book.Id }, dto);
         }
 
-        //// DELETE: api/Books/5
-        //[ResponseType(typeof(Book))]
-        //public async Task<IHttpActionResult> DeleteBook(int id)
-        //{
-        //    Book book = await db.Books.FindAsync(id);
-        //    if (book == null)
-        //    {
-        //        return NotFound();
-        //    }
-
-        //    db.Books.Remove(book);
-        //    await db.SaveChangesAsync();
-
-        //    return Ok(book);
-        //}
-
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -169,9 +87,5 @@ namespace BookService.Controllers
             base.Dispose(disposing);
         }
 
-        //private bool BookExists(int id)
-        //{
-        //    return db.Books.Count(e => e.Id == id) > 0;
-        //}
     }
 }
