@@ -8,7 +8,7 @@ pool:
 steps:
 - task: VSBuild@1
   inputs:
-    solution: 'BookService45.sln'
+    solution: 'BookService.sln'
     msbuildArgs: '/restore'
     configuration: 'Release'
 

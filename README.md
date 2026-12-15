@@ -18,7 +18,7 @@ The generated API help page is at `/Help`.
 ## Run it
 
 You need Windows, Visual Studio 2022 with the web workload, the .NET Framework 4.8.1 Developer Pack and
-SQL Server LocalDB. Open `BookService45.sln` and start the `BookService` project. The database and its
+SQL Server LocalDB. Open `BookService.sln` and start the `BookService` project. The database and its
 sample data are created on first use.
 
 ## Test it
